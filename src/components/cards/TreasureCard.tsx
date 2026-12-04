@@ -1,6 +1,6 @@
 import React from 'react';
-import { Crown, Sparkles } from 'lucide-react';
-import type { TreasureCard as TreasureCardData } from '../../types/game';
+import { Crown, Sparkles, Zap } from 'lucide-react';
+import type { TreasureCard as TreasureCardData, TreasureType } from '../../types/game';
 
 export interface TreasureCardProps {
   treasure: TreasureCardData;
@@ -11,8 +11,8 @@ export interface TreasureCardProps {
   actionLabel?: string;
 }
 
-const RelicCrestSvg: React.FC<{ isPower: boolean }> = ({ isPower }) => {
-  if (isPower) {
+const RelicCrestSvg: React.FC<{ type: TreasureType }> = ({ type }) => {
+  if (type === 'potenciacao') {
     // Selo estelar minimalista para Potenciação (x²)
     return (
       <svg
@@ -40,7 +40,36 @@ const RelicCrestSvg: React.FC<{ isPower: boolean }> = ({ isPower }) => {
     );
   }
 
-  // Selo octogonal de relíquia/gema para Número Grande (12–15)
+  if (type === 'dobro') {
+    // Selo de losango duplo para Dobro (×2)
+    return (
+      <svg
+        className="treasure-card__crest-svg"
+        viewBox="0 0 100 100"
+        fill="none"
+        aria-hidden="true"
+      >
+        <polygon
+          points="50,4 96,50 50,96 4,50"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          fill="rgba(190, 18, 60, 0.12)"
+        />
+        <polygon
+          points="50,14 86,50 50,86 14,50"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          fill="#fffdf8"
+        />
+        <circle cx="50" cy="4" r="3" fill="currentColor" />
+        <circle cx="96" cy="50" r="3" fill="currentColor" />
+        <circle cx="50" cy="96" r="3" fill="currentColor" />
+        <circle cx="4" cy="50" r="3" fill="currentColor" />
+      </svg>
+    );
+  }
+
+  // Selo octogonal de relíquia/gema para Número Grande (13–15)
   return (
     <svg
       className="treasure-card__crest-svg"
@@ -75,15 +104,21 @@ export const TreasureCard: React.FC<TreasureCardProps> = ({
   actionLabel,
 }) => {
   const isPower = treasure.type === 'potenciacao';
-  const emblem = isPower ? 'x²' : String(treasure.value);
-  const shortTitle = isPower ? 'Potenciação' : 'Número Grande';
+  const isDouble = treasure.type === 'dobro';
+  const emblem = isPower ? 'x²' : isDouble ? '×2' : String(treasure.value);
+  const shortTitle = isPower ? 'Potenciação' : isDouble ? 'Dobro' : 'Número Grande';
+  const variantClass = isPower
+    ? 'treasure-card--power'
+    : isDouble
+      ? 'treasure-card--double'
+      : 'treasure-card--big-num';
   const badgeIconSize = size === 'sm' ? 9 : size === 'print' ? 12 : 10;
 
   const cardNode = (
     <div
       className={[
         'treasure-card',
-        isPower ? 'treasure-card--power' : 'treasure-card--big-num',
+        variantClass,
         size === 'sm' ? 'treasure-card--sm' : '',
         size === 'print' ? 'treasure-card--print' : '',
         active ? 'treasure-card--active' : '',
@@ -96,6 +131,8 @@ export const TreasureCard: React.FC<TreasureCardProps> = ({
       <span className="treasure-card__badge">
         {isPower ? (
           <Sparkles size={badgeIconSize} />
+        ) : isDouble ? (
+          <Zap size={badgeIconSize} />
         ) : (
           <Crown size={badgeIconSize} />
         )}
@@ -103,7 +140,7 @@ export const TreasureCard: React.FC<TreasureCardProps> = ({
       </span>
 
       <div className="treasure-card__emblem-wrap">
-        <RelicCrestSvg isPower={isPower} />
+        <RelicCrestSvg type={treasure.type} />
         <span className="treasure-card__icon">{emblem}</span>
       </div>
 

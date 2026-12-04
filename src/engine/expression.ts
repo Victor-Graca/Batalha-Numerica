@@ -215,8 +215,9 @@ export function resolveTriggeredResistance(
  * Calcula o dano completo da rodada:
  * 1. Se o tesouro Potenciação estiver ativo, eleva ao quadrado (n²) apenas a carta de número escolhida.
  * 2. Avalia a expressão matemática (com ordem dos números, operadores e parênteses).
- * 3. Se o resultado for decimal, arredonda para baixo. O inimigo só sofre dano se > 0.
- * 4. Se a expressão contiver operador de resistência ativa, reduz o dano em 50% (arredondado para baixo).
+ * 3. Se o tesouro Dobro (×2) estiver ativo, multiplica por 2 o resultado final de toda a expressão.
+ * 4. Se o resultado for decimal, arredonda para baixo. O inimigo só sofre dano se > 0.
+ * 5. Se a expressão contiver operador de resistência ativa, reduz o dano em 50% (arredondado para baixo).
  */
 export function calculateRoundDamage(params: {
   numbers: number[];
@@ -225,6 +226,7 @@ export function calculateRoundDamage(params: {
   closeParens: number[];
   resistances: MonsterResistance[];
   powerTargetIndex: number | null;
+  useDoubleTreasure?: boolean;
   bigNumberTreasureValue: number | null;
 }): DamageCalculation {
   const {
@@ -234,6 +236,7 @@ export function calculateRoundDamage(params: {
     closeParens,
     resistances,
     powerTargetIndex,
+    useDoubleTreasure = false,
     bigNumberTreasureValue,
   } = params;
 
@@ -258,6 +261,7 @@ export function calculateRoundDamage(params: {
       rawResult: 0,
       usedPowerTreasure: hasValidPowerTarget,
       powerTargetValue,
+      usedDoubleTreasure: useDoubleTreasure,
       usedBigNumberTreasureValue: bigNumberTreasureValue,
       flooredBeforeResistance: 0,
       triggeredResistance: null,
@@ -274,6 +278,7 @@ export function calculateRoundDamage(params: {
       rawResult: 0,
       usedPowerTreasure: hasValidPowerTarget,
       powerTargetValue,
+      usedDoubleTreasure: useDoubleTreasure,
       usedBigNumberTreasureValue: bigNumberTreasureValue,
       flooredBeforeResistance: 0,
       triggeredResistance: null,
@@ -287,7 +292,11 @@ export function calculateRoundDamage(params: {
     return Math.abs(n - nearest) < 1e-9 ? nearest : n;
   };
 
-  const rawResult = cleanFloat(evaluated.value);
+  const baseResult = cleanFloat(evaluated.value);
+  const rawResult = useDoubleTreasure ? cleanFloat(baseResult * 2) : baseResult;
+  const displayExpression = useDoubleTreasure
+    ? `(${built.expressionString}) × 2`
+    : built.expressionString;
   const flooredBeforeResistance = Math.floor(rawResult);
   const positiveDamage = flooredBeforeResistance > 0 ? flooredBeforeResistance : 0;
 
@@ -298,10 +307,11 @@ export function calculateRoundDamage(params: {
 
   return {
     valid: true,
-    expressionString: built.expressionString,
+    expressionString: displayExpression,
     rawResult,
     usedPowerTreasure: hasValidPowerTarget,
     powerTargetValue,
+    usedDoubleTreasure: useDoubleTreasure,
     usedBigNumberTreasureValue: bigNumberTreasureValue,
     flooredBeforeResistance,
     triggeredResistance,

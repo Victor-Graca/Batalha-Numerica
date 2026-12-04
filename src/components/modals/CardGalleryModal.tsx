@@ -49,7 +49,7 @@ export const CardGalleryModal: React.FC<CardGalleryModalProps> = ({ open, onClos
   };
 
   return (
-    <div className="modal-backdrop no-print" onClick={onClose}>
+    <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="panel-title" style={{ margin: 0 }}>
@@ -75,7 +75,7 @@ export const CardGalleryModal: React.FC<CardGalleryModalProps> = ({ open, onClos
             className={`btn btn-sm ${tab === 'monsters' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setTab('monsters')}
           >
-            Seres Mitológicos ({MONSTER_CATALOG.length} Placeholders)
+            Seres Mitológicos ({MONSTER_CATALOG.length})
           </button>
           <button
             type="button"
@@ -161,9 +161,9 @@ export const CardGalleryModal: React.FC<CardGalleryModalProps> = ({ open, onClos
                     value={customTier}
                     onChange={(e) => setCustomTier(e.target.value as MonsterTier)}
                   >
-                    <option value="criatura">Criatura (sem resistência)</option>
+                    <option value="criatura">Arauto (sem resistência)</option>
                     <option value="guardiao">Guardião (1 resistência)</option>
-                    <option value="entidade">Entidade Lendária (2 resistências)</option>
+                    <option value="entidade">Lendário (2 resistências)</option>
                   </select>
                 </label>
 
@@ -283,6 +283,14 @@ export const CardGalleryModal: React.FC<CardGalleryModalProps> = ({ open, onClos
                     type: 'potenciacao',
                     name: 'Potenciação (x²)',
                     description: 'Eleva ao quadrado 1 carta de número escolhida na expressão (n²).',
+                  }}
+                />
+                <TreasureCard
+                  treasure={{
+                    id: 'demo-3',
+                    type: 'dobro',
+                    name: 'Dobro (×2)',
+                    description: 'Multiplica por 2 o resultado final de toda a expressão da rodada.',
                   }}
                 />
               </div>

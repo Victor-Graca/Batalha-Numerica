@@ -80,7 +80,7 @@ export function createOperatorDeck(rng: RngFn = Math.random): OperatorCard[] {
 }
 
 /**
- * Sorteia 3 seres mitológicos (1 Criatura, 1 Guardião e 1 Entidade lendária),
+ * Sorteia 3 seres mitológicos (1 Arauto, 1 Guardião e 1 Lendário),
  * obrigatoriamente de mitologias diferentes entre si.
  */
 export function drawMatchMonsters(
@@ -168,9 +168,9 @@ export function drawOperators(
 let treasureSeq = 1;
 
 export function createRandomTreasure(rng: RngFn = Math.random): TreasureCard {
-  const isBigNumber = rng() < 0.5;
-  if (isBigNumber) {
-    const value = randomInt(12, 15, rng);
+  const roll = rng();
+  if (roll < 1 / 3) {
+    const value = randomInt(13, 15, rng);
     return {
       id: `treasure-big-${treasureSeq++}`,
       type: 'numero_grande',
@@ -180,11 +180,20 @@ export function createRandomTreasure(rng: RngFn = Math.random): TreasureCard {
     };
   }
 
+  if (roll < 2 / 3) {
+    return {
+      id: `treasure-pow-${treasureSeq++}`,
+      type: 'potenciacao',
+      name: 'Potenciação (x²)',
+      description: 'Eleva ao quadrado 1 carta de número escolhida na expressão (n²).',
+    };
+  }
+
   return {
-    id: `treasure-pow-${treasureSeq++}`,
-    type: 'potenciacao',
-    name: 'Potenciação (x²)',
-    description: 'Eleva ao quadrado 1 carta de número escolhida na expressão (n²).',
+    id: `treasure-double-${treasureSeq++}`,
+    type: 'dobro',
+    name: 'Dobro (×2)',
+    description: 'Multiplica por 2 o resultado final de toda a expressão da rodada.',
   };
 }
 
@@ -335,6 +344,7 @@ export function executeAttack(
     replacedNumberCardId: string | null;
     activePowerTreasureId: string | null;
     powerTargetNumberId: string | null;
+    activeDoubleTreasureId?: string | null;
     rng?: RngFn;
   },
 ): { nextState: GameState; calculation: DamageCalculation } {
@@ -347,6 +357,7 @@ export function executeAttack(
     replacedNumberCardId,
     activePowerTreasureId,
     powerTargetNumberId,
+    activeDoubleTreasureId = null,
     rng = Math.random,
   } = params;
 
@@ -362,6 +373,12 @@ export function executeAttack(
   const powerTreasure = activePowerTreasureId
     ? state.tableTreasures.find(
         (t) => t.id === activePowerTreasureId && t.type === 'potenciacao',
+      ) ?? null
+    : null;
+
+  const doubleTreasure = activeDoubleTreasureId
+    ? state.tableTreasures.find(
+        (t) => t.id === activeDoubleTreasureId && t.type === 'dobro',
       ) ?? null
     : null;
 
@@ -399,6 +416,7 @@ export function executeAttack(
         rawResult: 0,
         usedPowerTreasure: Boolean(powerTreasure),
         powerTargetValue: null,
+        usedDoubleTreasure: Boolean(doubleTreasure),
         usedBigNumberTreasureValue: bigTreasure?.value ?? null,
         flooredBeforeResistance: 0,
         triggeredResistance: null,
@@ -421,6 +439,7 @@ export function executeAttack(
         rawResult: 0,
         usedPowerTreasure: Boolean(powerTreasure),
         powerTargetValue: null,
+        usedDoubleTreasure: Boolean(doubleTreasure),
         usedBigNumberTreasureValue: bigTreasure?.value ?? null,
         flooredBeforeResistance: 0,
         triggeredResistance: null,
@@ -445,6 +464,7 @@ export function executeAttack(
           rawResult: 0,
           usedPowerTreasure: true,
           powerTargetValue: null,
+          usedDoubleTreasure: Boolean(doubleTreasure),
           usedBigNumberTreasureValue: bigTreasure?.value ?? null,
           flooredBeforeResistance: 0,
           triggeredResistance: null,
@@ -462,6 +482,7 @@ export function executeAttack(
     closeParens,
     resistances: currentMonster.resistances,
     powerTargetIndex,
+    useDoubleTreasure: Boolean(doubleTreasure),
     bigNumberTreasureValue: bigTreasure?.value ?? null,
   });
 
@@ -490,12 +511,13 @@ export function executeAttack(
   const spentTreasureIds = new Set<string>();
   if (bigTreasure) spentTreasureIds.add(bigTreasure.id);
   if (powerTreasure) spentTreasureIds.add(powerTreasure.id);
+  if (doubleTreasure) spentTreasureIds.add(doubleTreasure.id);
 
   const spentTreasures = state.tableTreasures.filter((t) => spentTreasureIds.has(t.id));
   let nextTableTreasures = state.tableTreasures.filter((t) => !spentTreasureIds.has(t.id));
   const nextUsedTreasures = [...state.usedTreasures, ...spentTreasures];
 
-  // Ao derrotar Criatura (0) ou Guardião (1), o grupo ganha um tesouro no centro da mesa
+  // Ao derrotar Arauto (0) ou Guardião (1), o grupo ganha um tesouro no centro da mesa
   let rewardTreasure: TreasureCard | undefined;
   const isFinalBoss = state.currentMonsterIndex === state.monstersQueue.length - 1;
 
@@ -512,6 +534,7 @@ export function executeAttack(
     rawResult: calculation.rawResult,
     usedPowerTreasure: calculation.usedPowerTreasure,
     powerTargetValue: calculation.powerTargetValue,
+    usedDoubleTreasure: calculation.usedDoubleTreasure,
     usedBigNumberTreasureValue: calculation.usedBigNumberTreasureValue,
     triggeredResistance: calculation.triggeredResistance,
     finalDamage: calculation.finalDamage,

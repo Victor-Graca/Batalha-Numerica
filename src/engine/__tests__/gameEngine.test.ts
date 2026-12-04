@@ -4,6 +4,7 @@ import {
   advanceAfterAttack,
   createNumberDeck,
   createOperatorDeck,
+  createRandomTreasure,
   drawOperators,
   executeAttack,
   getRemainingAttacks,
@@ -68,7 +69,7 @@ describe('Decks e Preparação (regras de jogo_resumo.md)', () => {
     expect(getRemainingAttacks(state.numberDeck.length, 4)).toBe(15);
   });
 
-  it('sorteia 3 seres mitológicos na ordem Criatura -> Guardião -> Entidade de mitologias diferentes', () => {
+  it('sorteia 3 seres mitológicos na ordem Arauto -> Guardião -> Lendário de mitologias diferentes', () => {
     for (let i = 0; i < 20; i++) {
       const state3 = startNewGame({ playerCount: 3 });
       expect(state3.monstersQueue.map((m) => m.definition.tier)).toEqual([
@@ -227,9 +228,9 @@ describe('Avaliação de Expressões, Parênteses, Resistências e Tesouros', ()
 });
 
 describe('Fluxo completo de turno, tesouros, vitória e derrota', () => {
-  it('concede tesouro ao derrotar a Criatura e avança para o Guardião', () => {
+  it('concede tesouro ao derrotar o Arauto e avança para o Guardião', () => {
     let state = startNewGame({ playerCount: 3 });
-    // Ajustar vida baixa da Criatura para testar derrota em 1 ataque
+    // Ajustar vida baixa do Arauto para testar derrota em 1 ataque
     state.monstersQueue[0].currentHp = 5;
     state.currentOperators = [
       { id: 'op-a', symbol: '+' },
@@ -265,9 +266,9 @@ describe('Fluxo completo de turno, tesouros, vitória e derrota', () => {
     expect(afterAdvance.numberDiscard).toHaveLength(3);
   });
 
-  it('vence imediatamente ao derrotar a Entidade Lendária mesmo sem cartas suficientes para comprar', () => {
+  it('vence imediatamente ao derrotar o Lendário mesmo sem cartas suficientes para comprar', () => {
     let state = startNewGame({ playerCount: 3 });
-    state.currentMonsterIndex = 2; // Entidade lendária
+    state.currentMonsterIndex = 2; // Lendário
     state.monstersQueue[2].currentHp = 1;
     state.numberDeck = state.numberDeck.slice(0, 2); // Apenas 2 cartas para 3 jogadores (ataque final!)
     state.currentOperators = [
@@ -365,7 +366,7 @@ describe('Fluxo completo de turno, tesouros, vitória e derrota', () => {
     expect(nextState.usedTreasures).toHaveLength(1);
   });
 
-  it('consome apenas 1 resistência da Entidade por ataque (a mais forte) e cada uma funciona uma única vez', () => {
+  it('consome apenas 1 resistência do Lendário por ataque (a mais forte) e cada uma funciona uma única vez', () => {
     let state = startNewGame({ playerCount: 3 });
     state.currentMonsterIndex = 2;
     state.monstersQueue[2].currentHp = 500;
@@ -442,5 +443,74 @@ describe('Fluxo completo de turno, tesouros, vitória e derrota', () => {
     );
     expect(nextState.tableTreasures).toHaveLength(0);
     expect(nextState.usedTreasures).toHaveLength(1);
+  });
+
+  it('executa ataque com o tesouro Dobro (×2) multiplicando toda a expressão final por 2 sem disparar resistência a x', () => {
+    let state = startNewGame({ playerCount: 3 });
+    state.monstersQueue[0].currentHp = 200;
+    state.monstersQueue[0].resistances = [{ operator: 'x', used: false }];
+    state.tableTreasures = [
+      {
+        id: 't-double-1',
+        type: 'dobro',
+        name: 'Dobro (×2)',
+        description: 'Multiplica por 2 o resultado final de toda a expressão da rodada.',
+      },
+    ];
+    state.currentOperators = [
+      { id: 'op-1', symbol: '+' },
+      { id: 'op-2', symbol: '+' },
+    ];
+
+    for (const p of state.players) {
+      state = selectSecretNumberCard(state, p.id, p.hand[0].id);
+    }
+    state = revealPlayedCards(state);
+
+    const [p0, p1, p2] = state.playedNumbers;
+    const { nextState, calculation } = executeAttack(state, {
+      orderedNumberIds: [p0.card.id, p1.card.id, p2.card.id],
+      orderedOperatorIds: ['op-1', 'op-2'],
+      openParens: [0, 0, 0],
+      closeParens: [0, 0, 0],
+      activeBigNumberTreasureId: null,
+      replacedNumberCardId: null,
+      activePowerTreasureId: null,
+      powerTargetNumberId: null,
+      activeDoubleTreasureId: 't-double-1',
+    });
+
+    const baseSum = p0.card.value + p1.card.value + p2.card.value;
+    expect(calculation.valid).toBe(true);
+    expect(calculation.usedDoubleTreasure).toBe(true);
+    expect(calculation.triggeredResistance).toBeNull();
+    expect(calculation.rawResult).toBe(baseSum * 2);
+    expect(calculation.finalDamage).toBe(baseSum * 2);
+    expect(calculation.expressionString).toBe(
+      `(${p0.card.value} + ${p1.card.value} + ${p2.card.value}) × 2`,
+    );
+    expect(nextState.tableTreasures).toHaveLength(0);
+    expect(nextState.usedTreasures).toHaveLength(1);
+    expect(nextState.lastAttackSummary?.usedDoubleTreasure).toBe(true);
+  });
+
+  it('sorteia apenas Números Grandes entre 13 e 15, Potenciação (x²) ou Dobro (×2)', () => {
+    const seenTypes = new Set<string>();
+    const bigValues = new Set<number>();
+
+    for (let i = 0; i < 120; i++) {
+      const t = createRandomTreasure();
+      seenTypes.add(t.type);
+      if (t.type === 'numero_grande') {
+        expect(t.value).toBeGreaterThanOrEqual(13);
+        expect(t.value).toBeLessThanOrEqual(15);
+        bigValues.add(t.value!);
+      }
+    }
+
+    expect(seenTypes.has('numero_grande')).toBe(true);
+    expect(seenTypes.has('potenciacao')).toBe(true);
+    expect(seenTypes.has('dobro')).toBe(true);
+    expect(bigValues.has(12)).toBe(false);
   });
 });

@@ -135,7 +135,7 @@ export const MonsterCardFrame: React.FC<MonsterCardFrameProps> = ({
       {/* Cabeçalho: Medalhão Circular de Vida (no lugar do π) + Placa do Nome */}
       <header className="mf-header">
         <div
-          className="mf-hp-orb"
+          className={`mf-hp-orb ${printHpRanges ? 'mf-hp-orb--split' : ''}`}
           title={
             printHpRanges
               ? `Pontos de Vida — 3 Jogadores: ${printHpRanges.players3} | 4 Jogadores: ${printHpRanges.players4}`
@@ -143,9 +143,20 @@ export const MonsterCardFrame: React.FC<MonsterCardFrameProps> = ({
           }
         >
           {printHpRanges ? (
-            <div className="mf-hp-orb__ranges">
-              <span>3J: {printHpRanges.players3}</span>
-              <span>4J: {printHpRanges.players4}</span>
+            <div className="mf-hp-orb__dial">
+              <div className="mf-hp-orb__half mf-hp-orb__half--top">
+                <span className="mf-hp-orb__players">3J</span>
+                <span className="mf-hp-orb__range">
+                  {printHpRanges.players3.replace('-', '–')}
+                </span>
+              </div>
+              <div className="mf-hp-orb__divider" aria-hidden="true" />
+              <div className="mf-hp-orb__half mf-hp-orb__half--bottom">
+                <span className="mf-hp-orb__range">
+                  {printHpRanges.players4.replace('-', '–')}
+                </span>
+                <span className="mf-hp-orb__players">4J</span>
+              </div>
             </div>
           ) : (
             <span className="mf-hp-orb__value">{hp}</span>

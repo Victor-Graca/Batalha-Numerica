@@ -12,12 +12,12 @@ export interface OperatorCard {
   symbol: OperatorSymbol;
 }
 
-export type TreasureType = 'numero_grande' | 'potenciacao';
+export type TreasureType = 'numero_grande' | 'potenciacao' | 'dobro';
 
 export interface TreasureCard {
   id: string;
   type: TreasureType;
-  /** Presente apenas quando type === 'numero_grande' (valor entre 12 e 15) */
+  /** Presente apenas quando type === 'numero_grande' (valor entre 13 e 15) */
   value?: number;
   name: string;
   description: string;
@@ -83,6 +83,8 @@ export interface ExpressionSlotState {
   activePowerTreasureId: string | null;
   /** ID da carta de número da expressão que recebe o expoente ² */
   powerTargetNumberId: string | null;
+  /** ID do tesouro 'dobro' ativo na rodada, se houver */
+  activeDoubleTreasureId: string | null;
 }
 
 export interface DamageCalculation {
@@ -92,6 +94,7 @@ export interface DamageCalculation {
   rawResult: number;
   usedPowerTreasure: boolean;
   powerTargetValue: number | null;
+  usedDoubleTreasure: boolean;
   usedBigNumberTreasureValue: number | null;
   flooredBeforeResistance: number;
   triggeredResistance: OperatorSymbol | null;
@@ -106,6 +109,7 @@ export interface RoundLogEntry {
   rawResult: number;
   usedPowerTreasure: boolean;
   powerTargetValue: number | null;
+  usedDoubleTreasure: boolean;
   usedBigNumberTreasureValue: number | null;
   triggeredResistance: OperatorSymbol | null;
   finalDamage: number;
