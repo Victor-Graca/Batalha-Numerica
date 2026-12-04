@@ -31,6 +31,7 @@ interface ExpressionBuilderProps {
     replacedNumberCardId: string | null;
     activePowerTreasureId: string | null;
     powerTargetNumberId: string | null;
+    activeDoubleTreasureId: string | null;
   }) => void;
 }
 
@@ -88,6 +89,7 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
   const [replacedNumberCardId, setReplacedNumberCardId] = useState<string | null>(null);
   const [activePowerTreasureId, setActivePowerTreasureId] = useState<string | null>(null);
   const [powerTargetNumberId, setPowerTargetNumberId] = useState<string | null>(null);
+  const [activeDoubleTreasureId, setActiveDoubleTreasureId] = useState<string | null>(null);
 
   // Reiniciar estado da montagem quando começar uma nova rodada
   useEffect(() => {
@@ -99,6 +101,7 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
     setReplacedNumberCardId(null);
     setActivePowerTreasureId(null);
     setPowerTargetNumberId(null);
+    setActiveDoubleTreasureId(null);
   }, [state.round, state.playerCount]);
 
   const activeBigTreasure: TreasureCardData | null =
@@ -113,7 +116,7 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
       if (activeBigTreasure && played.card.id === replacedNumberCardId) {
         items.push({
           id: activeBigTreasure.id,
-          value: activeBigTreasure.value ?? 12,
+          value: activeBigTreasure.value ?? 13,
           label: 'Tesouro ★',
           isTreasure: true,
         });
@@ -202,6 +205,10 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
     const bestCandidate = [...poolNumbers].sort((a, b) => b.value - a.value)[0];
     setActivePowerTreasureId(treasure.id);
     setPowerTargetNumberId(bestCandidate?.id ?? null);
+  };
+
+  const handleToggleDoubleTreasure = (treasure: TreasureCardData) => {
+    setActiveDoubleTreasureId((prev) => (prev === treasure.id ? null : treasure.id));
   };
 
   // Garantir que o alvo da Potenciação continue válido se o Número Grande substituir a carta alvo
@@ -297,6 +304,7 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
       resistances: currentMonster.resistances,
       powerTargetIndex:
         powerTargetIndex !== null && powerTargetIndex >= 0 ? powerTargetIndex : null,
+      useDoubleTreasure: Boolean(activeDoubleTreasureId),
       bigNumberTreasureValue: activeBigTreasure?.value ?? null,
     });
   }, [
@@ -310,6 +318,7 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
     currentMonster.resistances,
     activePowerTreasureId,
     powerTargetNumberId,
+    activeDoubleTreasureId,
     activeBigTreasure,
   ]);
 
@@ -330,6 +339,7 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
       replacedNumberCardId,
       activePowerTreasureId,
       powerTargetNumberId,
+      activeDoubleTreasureId,
     });
   };
 
@@ -594,9 +604,12 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
           <div className="cards-row" style={{ alignItems: 'stretch' }}>
             {state.tableTreasures.map((treasure) => {
               const isBig = treasure.type === 'numero_grande';
+              const isDouble = treasure.type === 'dobro';
               const isActive = isBig
                 ? activeBigNumberTreasureId === treasure.id
-                : activePowerTreasureId === treasure.id;
+                : isDouble
+                  ? activeDoubleTreasureId === treasure.id
+                  : activePowerTreasureId === treasure.id;
 
               return (
                 <TreasureCard
@@ -608,7 +621,9 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
                   onToggle={() =>
                     isBig
                       ? handleToggleBigNumberTreasure(treasure)
-                      : handleTogglePowerTreasure(treasure)
+                      : isDouble
+                        ? handleToggleDoubleTreasure(treasure)
+                        : handleTogglePowerTreasure(treasure)
                   }
                 />
               );
@@ -679,6 +694,11 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
                 {calculation.usedPowerTreasure && calculation.powerTargetValue !== null && (
                   <span style={{ color: '#fde047' }}>
                     Potenciação: <strong>{calculation.powerTargetValue}² = {calculation.powerTargetValue * calculation.powerTargetValue}</strong> •
+                  </span>
+                )}
+                {calculation.usedDoubleTreasure && (
+                  <span style={{ color: '#fda4af' }}>
+                    Dobro: <strong>resultado × 2</strong> •
                   </span>
                 )}
                 <span>

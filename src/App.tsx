@@ -6,7 +6,6 @@ import {
   History,
   Layers,
   LayoutGrid,
-  Printer,
   RotateCcw,
   Skull,
   Sparkles,
@@ -22,7 +21,6 @@ import { ExpressionBuilder } from './components/game/ExpressionBuilder';
 import { SecretSelectionPanel } from './components/game/SecretSelectionPanel';
 import { SetupScreen } from './components/game/SetupScreen';
 import { CardGalleryModal } from './components/modals/CardGalleryModal';
-import { PrintSheetsModal } from './components/modals/PrintSheetsModal';
 import { RulesModal } from './components/modals/RulesModal';
 import { TIER_LABELS } from './data/monsters';
 import { OPERATOR_DISPLAY } from './engine/expression';
@@ -40,7 +38,6 @@ export const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const [printOpen, setPrintOpen] = useState(false);
   const [liveResistanceTrigger, setLiveResistanceTrigger] = useState<OperatorSymbol | null>(
     null,
   );
@@ -76,6 +73,7 @@ export const App: React.FC = () => {
     replacedNumberCardId: string | null;
     activePowerTreasureId: string | null;
     powerTargetNumberId: string | null;
+    activeDoubleTreasureId: string | null;
   }) => {
     setLiveResistanceTrigger(null);
     setGameState((prev) => {
@@ -130,7 +128,7 @@ export const App: React.FC = () => {
   return (
     <div className="app-shell">
       {/* Barra Superior */}
-      <header className="topbar no-print">
+      <header className="topbar">
         <div className="topbar__brand">
           <Swords size={20} color="#e2b659" />
           <h1 className="topbar__title">Batalha Numérica</h1>
@@ -172,15 +170,6 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={() => setPrintOpen(true)}
-          >
-            <Printer size={14} />
-            Imprimir (A4)
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
             onClick={() => setGalleryOpen(true)}
           >
             <LayoutGrid size={14} />
@@ -210,13 +199,12 @@ export const App: React.FC = () => {
       </header>
 
       {/* Conteúdo Principal */}
-      <main className="main-content no-print">
+      <main className="main-content">
         {!gameState ? (
           <SetupScreen
             onStartGame={handleStartGame}
             onOpenRules={() => setRulesOpen(true)}
             onOpenGallery={() => setGalleryOpen(true)}
-            onOpenPrint={() => setPrintOpen(true)}
           />
         ) : gameState.phase === 'victory' || gameState.phase === 'defeat' ? (
           /* Tela de Vitória ou Derrota */
@@ -255,7 +243,7 @@ export const App: React.FC = () => {
 
               <p style={{ margin: '0 auto 1.4rem auto', maxWidth: '58ch', color: '#cbd5e1', lineHeight: 1.55 }}>
                 {gameState.phase === 'victory'
-                  ? 'O grupo derrotou a Criatura, o Guardião e a Entidade Lendária antes que o deck de números terminasse!'
+                  ? 'O grupo derrotou o Arauto, o Guardião e o Lendário antes que o deck de números terminasse!'
                   : gameState.defeatReason}
               </p>
 
@@ -420,7 +408,7 @@ export const App: React.FC = () => {
                   </h2>
                   {gameState.tableTreasures.length === 0 ? (
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                      Nenhum tesouro na mesa ainda. Ao derrotar a <strong>Criatura</strong> ou o{' '}
+                      Nenhum tesouro na mesa ainda. Ao derrotar o <strong>Arauto</strong> ou o{' '}
                       <strong>Guardião</strong>, o grupo recebe uma carta de Tesouro compartilhada.
                     </p>
                   ) : (
@@ -501,6 +489,11 @@ export const App: React.FC = () => {
                               Tesouro x²
                             </span>
                           )}
+                          {entry.usedDoubleTreasure && (
+                            <span style={{ color: '#fda4af', marginRight: '0.5rem' }}>
+                              Tesouro ×2
+                            </span>
+                          )}
                           {entry.monsterDefeated && (
                             <span style={{ color: '#4ade80', fontWeight: 700 }}>
                               Inimigo derrotado!
@@ -520,7 +513,6 @@ export const App: React.FC = () => {
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
       <CardGalleryModal open={galleryOpen} onClose={() => setGalleryOpen(false)} />
-      <PrintSheetsModal open={printOpen} onClose={() => setPrintOpen(false)} />
     </div>
   );
 };

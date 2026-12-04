@@ -700,6 +700,16 @@ button:disabled {
     inset 0 0 0 4.5px #c2410c;
 }
 
+.treasure-card--double {
+  background: linear-gradient(160deg, #fff8f7 0%, #ffe4e6 55%, #f5b79c 100%);
+  border-color: #9f1239;
+  color: #4c0519;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 3px #fffdf8,
+    inset 0 0 0 4.5px #be123c;
+}
+
 .treasure-card--sm {
   width: var(--card-sm-w);
   height: var(--card-sm-h);
@@ -724,6 +734,12 @@ button:disabled {
     inset 0 0 0 1.9mm #c2410c;
 }
 
+.treasure-card--double.treasure-card--print {
+  box-shadow:
+    inset 0 0 0 1.4mm #fffdf8,
+    inset 0 0 0 1.9mm #be123c;
+}
+
 .treasure-card--active {
   border-color: #f59e0b;
   box-shadow:
@@ -744,6 +760,36 @@ button:disabled {
 
 .treasure-card--power .treasure-card__corner {
   color: #9a3412;
+}
+
+.treasure-card--double .treasure-card__corner {
+  color: #9f1239;
+}
+
+.treasure-card--double .treasure-card__badge {
+  color: #881337;
+  border-color: rgba(159, 18, 57, 0.35);
+}
+
+.treasure-card--double .treasure-card__divider {
+  color: #be123c;
+}
+
+.treasure-card--double .treasure-card__divider-line {
+  background: linear-gradient(90deg, transparent, #be123c, transparent);
+}
+
+.treasure-card--double .treasure-card__footer {
+  border-color: rgba(159, 18, 57, 0.24);
+}
+
+.treasure-card--double .treasure-card__name,
+.treasure-card--double .treasure-card__icon {
+  color: #4c0519;
+}
+
+.treasure-card--double .treasure-card__desc {
+  color: #6b1129;
 }
 
 .treasure-card__corner--tl {
@@ -809,6 +855,10 @@ button:disabled {
 
 .treasure-card--power .treasure-card__emblem-wrap {
   color: #c2410c;
+}
+
+.treasure-card--double .treasure-card__emblem-wrap {
+  color: #be123c;
 }
 
 .treasure-card--sm .treasure-card__emblem-wrap {
@@ -1102,8 +1152,7 @@ button:disabled {
   color: #f8dfa0;
 }
 
-.monster-frame--sm .mf-hp-orb,
-.monster-frame--print .mf-hp-orb {
+.monster-frame--sm .mf-hp-orb {
   width: 39px;
   height: 39px;
   margin-right: -9px;
@@ -1112,6 +1161,92 @@ button:disabled {
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.3),
     inset 0 0 0 2px var(--mf-orb-ring);
+}
+
+.monster-frame--print .mf-hp-orb {
+  width: 52px;
+  height: 52px;
+  margin-right: -12px;
+  margin-left: -4px;
+  border-width: 2px;
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 2px var(--mf-orb-ring);
+}
+
+.mf-hp-orb--split {
+  padding: 2px;
+}
+
+.mf-hp-orb__dial {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.mf-hp-orb__half {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.mf-hp-orb__half--top {
+  background: linear-gradient(180deg, #b82d26 0%, #8f1d18 100%);
+  padding-top: 2px;
+  padding-bottom: 1.5px;
+  gap: 0.5px;
+}
+
+.mf-hp-orb__half--bottom {
+  background: linear-gradient(180deg, #751512 0%, #4d0b09 100%);
+  padding-top: 1.5px;
+  padding-bottom: 2px;
+  gap: 0.5px;
+}
+
+.mf-hp-orb__divider {
+  width: 100%;
+  height: 1.6px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    var(--mf-orb-ring) 0%,
+    #fff4cc 50%,
+    var(--mf-orb-ring) 100%
+  );
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.55);
+}
+
+.mf-hp-orb__players {
+  font-family: var(--font-mono);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffe89e;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.85);
+}
+
+.mf-hp-orb__range {
+  font-family: var(--font-mono);
+  font-size: 6.7px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.75);
+}
+
+.mf-hp-orb__half--bottom .mf-hp-orb__range {
+  color: #fff3cf;
 }
 
 .mf-hp-orb__value {
@@ -1126,19 +1261,6 @@ button:disabled {
 .monster-frame--sm .mf-hp-orb__value,
 .monster-frame--print .mf-hp-orb__value {
   font-size: 0.78rem;
-}
-
-.mf-hp-orb__ranges {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.42rem;
-  line-height: 1.15;
-  color: #f8dfa0;
-  letter-spacing: -0.02em;
 }
 
 .mf-hp-orb__sub {
@@ -1992,253 +2114,4 @@ button:disabled {
   grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
   gap: 1rem;
   justify-items: center;
-}
-
-/* ==================== PRINT-AND-PLAY (A4 — 63mm x 88mm, 3x3 POR FOLHA) ==================== */
-
-.print-preview-scroll {
-  overflow-x: auto;
-  padding: 1rem;
-  border-radius: 12px;
-  background: #1e293b;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.print-page {
-  width: 210mm;
-  min-height: 282mm;
-  background: #ffffff;
-  color: #111827;
-  padding: 6mm 8mm;
-  border-radius: 4px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 3mm;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-
-.print-page__meta {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 7.5pt;
-  color: #64748b;
-  border-bottom: 0.5pt solid #cbd5e1;
-  padding-bottom: 1.5mm;
-}
-
-.print-grid {
-  display: grid;
-  grid-template-columns: repeat(3, var(--card-print-w));
-  grid-auto-rows: var(--card-print-h);
-  gap: 2mm;
-  justify-content: center;
-  align-content: start;
-}
-
-.print-card-cell {
-  width: var(--card-print-w);
-  height: var(--card-print-h);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  break-inside: avoid;
-}
-
-.print-cut-guides .print-card-cell {
-  outline: 0.35mm dashed #94a3b8;
-  outline-offset: 0.4mm;
-}
-
-/* Modo Economia de Tinta (fundo branco/claro para impressoras domésticas) */
-.print-ink-saver .card-back {
-  background: #ffffff !important;
-  border: 2px solid #9a7428 !important;
-  box-shadow: inset 0 0 0 1.4mm #ffffff, inset 0 0 0 1.8mm #c9a252 !important;
-}
-
-.print-ink-saver .card-back__corner-row {
-  color: #78551a !important;
-}
-
-.print-ink-saver .card-back__medallion {
-  background: #fdf9ef !important;
-  border-color: #9a7428 !important;
-  box-shadow: none !important;
-}
-
-.print-ink-saver .card-back__title {
-  color: #1c1409 !important;
-  text-shadow: none !important;
-}
-
-.print-ink-saver .card-back__sub {
-  color: #5c4014 !important;
-}
-
-.print-ink-saver .num-card {
-  background: #ffffff !important;
-  border-color: #9a7428 !important;
-  box-shadow: inset 0 0 0 1.4mm #ffffff, inset 0 0 0 1.8mm #d4b06a !important;
-}
-
-.print-ink-saver .op-card {
-  background: #ffffff !important;
-  box-shadow: inset 0 0 0 1.4mm #ffffff, inset 0 0 0 1.8mm currentColor !important;
-}
-
-.print-ink-saver .op-card--plus {
-  color: #15803d !important;
-}
-
-.print-ink-saver .op-card--minus {
-  color: #be123c !important;
-}
-
-.print-ink-saver .op-card--mul {
-  color: #b45309 !important;
-}
-
-.print-ink-saver .op-card--div {
-  color: #0369a1 !important;
-}
-
-.print-ink-saver .treasure-card {
-  background: #ffffff !important;
-  border-color: #b45309 !important;
-  color: #451a03 !important;
-  box-shadow: inset 0 0 0 1.4mm #ffffff, inset 0 0 0 1.8mm #d97706 !important;
-}
-
-.print-ink-saver .treasure-card--power {
-  border-color: #9a3412 !important;
-  box-shadow: inset 0 0 0 1.4mm #ffffff, inset 0 0 0 1.8mm #c2410c !important;
-}
-
-.print-ink-saver .treasure-card__badge,
-.print-ink-saver .treasure-card__footer {
-  background: #fffdf8 !important;
-}
-
-.print-ink-saver .monster-frame {
-  --mf-stone: #f3efe6;
-  --mf-stone-dark: #c9c0b0;
-  --mf-plaque: #ebe4d5;
-  --mf-title: #241d15;
-  --mf-orb-bg: #faf6ed;
-  background: #f3efe6 !important;
-  box-shadow: inset 0 0 0 0.5mm #ffffff, inset 0 0 0 1mm #c9c0b0 !important;
-}
-
-.print-ink-saver .mf-name {
-  color: #241d15 !important;
-  text-shadow: none !important;
-}
-
-.print-ink-saver .mf-hp-orb__value,
-.print-ink-saver .mf-hp-orb__ranges {
-  color: #241d15 !important;
-  text-shadow: none !important;
-}
-
-.print-ink-saver .mf-hp-orb__sub {
-  background: #f3efe6 !important;
-  color: #241d15 !important;
-}
-
-.print-ink-saver .mf-art-window,
-.print-ink-saver .mf-type-bar,
-.print-ink-saver .mf-lore-box {
-  background: #ffffff !important;
-  box-shadow: none !important;
-}
-
-.print-ink-saver .mf-shield {
-  filter: none !important;
-}
-
-.print-ink-saver .mf-shield__inner {
-  fill: #fef2f2 !important;
-  stroke: #b91c1c !important;
-}
-
-.print-ink-saver .mf-shield__symbol,
-.print-ink-saver .mf-shield__sub {
-  color: #991b1b !important;
-  text-shadow: none !important;
-}
-
-@page {
-  size: A4 portrait;
-  margin: 6mm;
-}
-
-@media print {
-  html,
-  body,
-  #root {
-    background: #ffffff !important;
-    background-image: none !important;
-    color: #000000 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    min-height: 0 !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .modal-backdrop {
-    position: static !important;
-    background: #ffffff !important;
-    backdrop-filter: none !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    display: block !important;
-  }
-
-  .modal-card {
-    max-width: none !important;
-    max-height: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    overflow: visible !important;
-  }
-
-  .print-preview-scroll {
-    background: #ffffff !important;
-    border: none !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    display: block !important;
-  }
-
-  .print-page {
-    width: auto !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    break-after: page;
-    page-break-after: always;
-  }
-
-  .print-page:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
 }

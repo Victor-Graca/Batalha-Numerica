@@ -94,6 +94,9 @@ export const AttackResolutionPanel: React.FC<AttackResolutionPanelProps> = ({
                 {summary.powerTargetValue !== null ? `${summary.powerTargetValue}²` : 'n²'})
               </span>
             )}
+            {summary.usedDoubleTreasure && (
+              <span style={{ color: '#fda4af' }}>• Tesouro Dobro (×2)</span>
+            )}
             {summary.triggeredResistance && (
               <span style={{ color: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
                 <ShieldAlert size={14} />

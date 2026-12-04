@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Eye, EyeOff, LayoutGrid, Play, Printer, Users } from 'lucide-react';
+import { BookOpen, Eye, EyeOff, LayoutGrid, Play, Users } from 'lucide-react';
 import { CardBack } from '../cards/CardBack';
 
 interface SetupScreenProps {
@@ -10,14 +10,12 @@ interface SetupScreenProps {
   }) => void;
   onOpenRules: () => void;
   onOpenGallery: () => void;
-  onOpenPrint: () => void;
 }
 
 export const SetupScreen: React.FC<SetupScreenProps> = ({
   onStartGame,
   onOpenRules,
   onOpenGallery,
-  onOpenPrint,
 }) => {
   const [playerCount, setPlayerCount] = useState<3 | 4>(3);
   const [names, setNames] = useState<string[]>([
@@ -54,8 +52,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           <h1 className="hero-title">Batalha Numérica</h1>
           <p className="hero-subtitle">
             Reúna seu grupo de guerreiros para derrotar três seres mitológicos em níveis
-            crescentes de poder — <strong>Criatura</strong>, <strong>Guardião</strong> e{' '}
-            <strong>Entidade Lendária</strong> — usando cartas de números, operadores
+            crescentes de poder — <strong>Arauto</strong>, <strong>Guardião</strong> e{' '}
+            <strong>Lendário</strong> — usando cartas de números, operadores
             obrigatórios e tesouros antes que o deck de números acabe.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginTop: '1.15rem' }}>
@@ -66,10 +64,6 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             <button type="button" className="btn btn-secondary" onClick={onOpenGallery}>
               <LayoutGrid size={16} />
               Galeria &amp; Testador de Frame
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={onOpenPrint}>
-              <Printer size={16} />
-              Imprimir Cartas (A4 63×88mm)
             </button>
           </div>
         </div>

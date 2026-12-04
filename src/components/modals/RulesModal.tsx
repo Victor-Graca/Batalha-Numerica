@@ -11,7 +11,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop no-print" onClick={onClose}>
+    <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="panel-title" style={{ margin: 0 }}>
@@ -31,7 +31,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
             </h3>
             <p style={{ margin: 0 }}>
               <strong>Vitória:</strong> derrotar os três seres mitológicos de mitologias diferentes,
-              nesta ordem: <strong>1 Criatura → 1 Guardião → 1 Entidade Lendária</strong>.<br />
+              nesta ordem: <strong>1 Arauto → 1 Guardião → 1 Lendário</strong>.<br />
               <strong>Derrota:</strong> o deck de números acaba antes disso. O descarte de números
               nunca volta ao deck. Se, após um ataque que não vence a partida, algum jogador não
               puder comprar sua carta de número, o grupo perde.
@@ -58,11 +58,11 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
               Resistências e Tesouros
             </h3>
             <ul style={{ margin: 0, paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-              <li><strong>Criaturas:</strong> sem resistências (80–100 HP para 3p | 150–180 HP para 4p).</li>
+              <li><strong>Arautos:</strong> sem resistências (80–100 HP para 3p | 150–180 HP para 4p).</li>
               <li><strong>Guardiões:</strong> 1 resistência (140–180 HP para 3p | 250–300 HP para 4p).</li>
-              <li><strong>Entidades Lendárias:</strong> 2 resistências (220–260 HP para 3p | 400–450 HP para 4p). Apenas 1 dispara por rodada; se ambos os operadores aparecerem, dispara a mais forte (ex.: × antes de +).</li>
+              <li><strong>Lendários:</strong> 2 resistências (220–260 HP para 3p | 400–450 HP para 4p). Apenas 1 dispara por rodada; se ambos os operadores aparecerem, dispara a mais forte (ex.: × antes de +).</li>
               <li><strong>Efeito da resistência:</strong> reduz o dano total da rodada em <strong>50%</strong> (arredondado para baixo) e funciona <strong>apenas uma vez</strong>.</li>
-              <li><strong>Tesouros (ganhos ao derrotar Criatura ou Guardião):</strong> ficam no centro da mesa para todo o grupo. Podem ser <strong>Número Grande (12 a 15)</strong> — substitui um dos números revelados — ou <strong>Potenciação (n²)</strong> — eleva ao quadrado 1 carta de número escolhida dentro da expressão (balanceado para não quebrar a escala de HP).</li>
+              <li><strong>Tesouros (ganhos ao derrotar Arauto ou Guardião):</strong> ficam no centro da mesa para todo o grupo. Podem ser <strong>Número Grande (13 a 15)</strong> — substitui um dos números revelados —, <strong>Potenciação (n²)</strong> — eleva ao quadrado 1 carta de número escolhida dentro da expressão — ou <strong>Dobro (×2)</strong> — multiplica por 2 o resultado final de toda a expressão da rodada.</li>
             </ul>
           </div>
 
