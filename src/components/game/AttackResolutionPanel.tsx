@@ -25,18 +25,18 @@ export const AttackResolutionPanel: React.FC<AttackResolutionPanelProps> = ({
 
   return (
     <section
-      className="panel"
+      className="felt-zone felt-zone--altar"
       style={{
         borderColor: summary.monsterDefeated
-          ? 'rgba(34, 197, 94, 0.65)'
-          : 'rgba(226, 182, 89, 0.5)',
+          ? 'rgba(74, 222, 128, 0.72)'
+          : 'rgba(217, 167, 74, 0.58)',
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <h2 className="panel-title" style={{ margin: 0 }}>
+      <div className="felt-zone__header" style={{ marginBottom: 0 }}>
+        <h2 className="felt-zone__title">
           {summary.monsterDefeated ? (
             <>
               <Skull size={18} color="#4ade80" />
@@ -45,36 +45,24 @@ export const AttackResolutionPanel: React.FC<AttackResolutionPanelProps> = ({
           ) : (
             <>
               <Swords size={18} />
-              Resultado do Ataque — Rodada {summary.round}
+              Impacto — Rodada {summary.round}
             </>
           )}
         </h2>
-        <span className="stat-pill">
+        <span className="hud-medallion">
           HP: {summary.monsterHpBefore} → {summary.monsterHpAfter}
         </span>
       </div>
 
-      <div
-        style={{
-          padding: '1rem',
-          borderRadius: '12px',
-          background: 'rgba(9,13,22,0.7)',
-          border: '1px solid rgba(148,163,184,0.2)',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '1rem',
-        }}
-      >
-        <div>
-          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.07em' }}>
+      <div className="action-dock">
+        <div style={{ flex: '1 1 260px' }}>
+          <div style={{ fontSize: '0.68rem', fontFamily: 'var(--font-display)', textTransform: 'uppercase', color: '#cfa655', letterSpacing: '0.08em' }}>
             Expressão Fechada
           </div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.25rem', fontWeight: 700, color: '#fff', marginTop: '0.2rem' }}>
+          <div className="damage-preview__expr" style={{ marginTop: '0.2rem' }}>
             {summary.expressionString}
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginTop: '0.45rem', fontSize: '0.8rem', color: '#cbd5e1' }}>
+          <div className="damage-preview__breakdown">
             <span>
               Resultado bruto:{' '}
               <strong>
@@ -85,42 +73,35 @@ export const AttackResolutionPanel: React.FC<AttackResolutionPanelProps> = ({
             </span>
             {summary.usedBigNumberTreasureValue && (
               <span style={{ color: '#fde047' }}>
-                • Tesouro Número Grande ({summary.usedBigNumberTreasureValue})
+                • Número Grande ({summary.usedBigNumberTreasureValue})
               </span>
             )}
             {summary.usedPowerTreasure && (
               <span style={{ color: '#fde047' }}>
-                • Tesouro Potenciação (
+                • Potenciação (
                 {summary.powerTargetValue !== null ? `${summary.powerTargetValue}²` : 'n²'})
               </span>
             )}
             {summary.usedDoubleTreasure && (
-              <span style={{ color: '#fda4af' }}>• Tesouro Dobro (×2)</span>
+              <span style={{ color: '#fda4af' }}>• Dobro (×2)</span>
             )}
             {summary.triggeredResistance && (
               <span style={{ color: '#fca5a5', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
                 <ShieldAlert size={14} />
-                Resistência [{OPERATOR_DISPLAY[summary.triggeredResistance]}] disparou (-50%) e foi gasta!
+                Resistência [{OPERATOR_DISPLAY[summary.triggeredResistance]}] (-50%) gasta!
               </span>
             )}
           </div>
         </div>
 
-        <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-            Dano Causado
-          </div>
-          <div
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '2.4rem',
-              fontWeight: 800,
-              color: summary.finalDamage > 0 ? 'var(--gold-bright)' : '#94a3b8',
-              lineHeight: 1,
-            }}
+        <div className="damage-badge">
+          <span className="damage-badge__label">Dano</span>
+          <span
+            className="damage-badge__value"
+            style={{ color: summary.finalDamage > 0 ? '#fde68a' : '#94a3b8' }}
           >
             {summary.finalDamage}
-          </div>
+          </span>
         </div>
       </div>
 
@@ -181,15 +162,15 @@ export const AttackResolutionPanel: React.FC<AttackResolutionPanelProps> = ({
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
           type="button"
-          className={`btn btn-lg ${willLoseOnDraw ? 'btn-danger' : 'btn-primary'}`}
+          className={`btn btn-xl ${willLoseOnDraw ? 'btn-danger' : 'btn-primary'}`}
           onClick={onContinue}
         >
           {willLoseOnDraw
-            ? 'Verificar Compra de Cartas'
+            ? 'Verificar Baralho'
             : summary.monsterDefeated
-              ? 'Avançar para o Próximo Inimigo'
-              : 'Comprar Cartas e Próxima Rodada'}
-          <ArrowRight size={18} />
+              ? 'Próximo Inimigo'
+              : 'Próxima Rodada'}
+          <ArrowRight size={20} />
         </button>
       </div>
     </section>

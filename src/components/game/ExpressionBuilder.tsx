@@ -344,24 +344,16 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
   };
 
   return (
-    <section className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.6rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        <h2 className="panel-title" style={{ margin: 0 }}>
+    <section className="felt-zone felt-zone--altar" style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}>
+      <div className="felt-zone__header" style={{ marginBottom: 0 }}>
+        <h2 className="felt-zone__title">
           <Swords size={16} />
-          Fase 2 — Montagem da Expressão (Conversa Liberada!)
+          Altar de Expressão — Conversa Liberada!
         </h2>
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleAutoFill}>
             <Wand2 size={14} />
-            Auto-preencher
+            Auto
           </button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleReverseOrder}>
             <ArrowLeftRight size={14} />
@@ -373,11 +365,6 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
           </button>
         </div>
       </div>
-
-      <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-        Clique em uma carta na mesa para removê-la do espaço, e clique nas cartas disponíveis abaixo
-        para reposicioná-las na ordem desejada. Todos os operadores sorteados são obrigatórios.
-      </p>
 
       {/* Mesa de Expressão com Slots + Parênteses */}
       <div className="expr-slots-wrap">
@@ -508,25 +495,97 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
         })}
       </div>
 
-      {/* Pool de Cartas Disponíveis para Reordenar */}
+      {/* Barra de Ataque (Madeira & Latão) — sempre visível logo abaixo do altar */}
+      <div className="action-dock">
+        <div style={{ flex: '1 1 280px' }}>
+          {!allSlotsFilled ? (
+            <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+              Posicione todos os números e operadores no altar para calcular o ataque.
+            </div>
+          ) : calculation && !calculation.valid ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#fca5a5', fontSize: '0.86rem', fontWeight: 600 }}>
+              <AlertTriangle size={16} />
+              <span>{calculation.error}</span>
+            </div>
+          ) : calculation ? (
+            <>
+              <div className="damage-preview__expr">{calculation.expressionString}</div>
+              <div className="damage-preview__breakdown">
+                {calculation.usedPowerTreasure && calculation.powerTargetValue !== null && (
+                  <span style={{ color: '#fde047' }}>
+                    Potenciação: <strong>{calculation.powerTargetValue}² = {calculation.powerTargetValue * calculation.powerTargetValue}</strong> •
+                  </span>
+                )}
+                {calculation.usedDoubleTreasure && (
+                  <span style={{ color: '#fda4af' }}>
+                    Dobro: <strong>resultado × 2</strong> •
+                  </span>
+                )}
+                <span>
+                  Resultado:{' '}
+                  <strong>
+                    {Number.isInteger(calculation.rawResult)
+                      ? calculation.rawResult
+                      : calculation.rawResult.toFixed(2)}
+                  </strong>
+                </span>
+                {!Number.isInteger(calculation.rawResult) && (
+                  <span>→ Arredondado p/ baixo: {calculation.flooredBeforeResistance}</span>
+                )}
+                {calculation.flooredBeforeResistance <= 0 && (
+                  <span style={{ color: '#fca5a5' }}>
+                    → Valor ≤ 0 não causa dano
+                  </span>
+                )}
+                {calculation.triggeredResistance && (
+                  <span
+                    style={{
+                      color: '#fca5a5',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.25rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <ShieldAlert size={14} />
+                    Resistência [{OPERATOR_DISPLAY[calculation.triggeredResistance]}] (-50%)
+                  </span>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+          {calculation?.valid && (
+            <div className="damage-badge">
+              <span className="damage-badge__label">Dano</span>
+              <span className="damage-badge__value">{calculation.finalDamage}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-war btn-lg"
+            disabled={!calculation?.valid}
+            onClick={handleSubmitAttack}
+          >
+            <Swords size={20} />
+            Atacar!
+          </button>
+        </div>
+      </div>
+
+      {/* Pool de Cartas Disponíveis para Reordenar (clique numa carta do altar para removê-la) */}
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
           gap: '0.85rem',
         }}
       >
-        <div
-          style={{
-            padding: '0.75rem',
-            borderRadius: '12px',
-            background: 'rgba(9,13,22,0.5)',
-            border: '1px solid rgba(148,163,184,0.18)',
-          }}
-        >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--gold)', marginBottom: '0.55rem' }}>
-            CARTAS DE NÚMERO DA RODADA
-          </div>
+        <div className="pool-tray">
+          <div className="pool-tray__title">Números da Rodada</div>
           <div className="cards-row">
             {poolNumbers.map((item) => {
               const isPlaced = numberSlots.includes(item.id);
@@ -546,17 +605,8 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
           </div>
         </div>
 
-        <div
-          style={{
-            padding: '0.75rem',
-            borderRadius: '12px',
-            background: 'rgba(9,13,22,0.5)',
-            border: '1px solid rgba(148,163,184,0.18)',
-          }}
-        >
-          <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--gold)', marginBottom: '0.55rem' }}>
-            OPERADORES OBRIGATÓRIOS DA RODADA
-          </div>
+        <div className="pool-tray">
+          <div className="pool-tray__title">Operadores Obrigatórios</div>
           <div className="cards-row">
             {state.currentOperators.map((op) => {
               const isPlaced = operatorSlots.includes(op.id);
@@ -674,89 +724,6 @@ export const ExpressionBuilder: React.FC<ExpressionBuilderProps> = ({
           )}
         </div>
       )}
-
-      {/* Prévia do Cálculo + Botão de Ataque */}
-      <div className="damage-preview">
-        <div style={{ flex: '1 1 320px' }}>
-          {!allSlotsFilled ? (
-            <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-              Preencha todos os espaços de números e operadores para calcular o dano.
-            </div>
-          ) : calculation && !calculation.valid ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#fca5a5', fontSize: '0.86rem', fontWeight: 600 }}>
-              <AlertTriangle size={16} />
-              <span>{calculation.error}</span>
-            </div>
-          ) : calculation ? (
-            <>
-              <div className="damage-preview__expr">{calculation.expressionString}</div>
-              <div className="damage-preview__breakdown">
-                {calculation.usedPowerTreasure && calculation.powerTargetValue !== null && (
-                  <span style={{ color: '#fde047' }}>
-                    Potenciação: <strong>{calculation.powerTargetValue}² = {calculation.powerTargetValue * calculation.powerTargetValue}</strong> •
-                  </span>
-                )}
-                {calculation.usedDoubleTreasure && (
-                  <span style={{ color: '#fda4af' }}>
-                    Dobro: <strong>resultado × 2</strong> •
-                  </span>
-                )}
-                <span>
-                  Resultado:{' '}
-                  <strong>
-                    {Number.isInteger(calculation.rawResult)
-                      ? calculation.rawResult
-                      : calculation.rawResult.toFixed(2)}
-                  </strong>
-                </span>
-                {!Number.isInteger(calculation.rawResult) && (
-                  <span>→ Arredondado p/ baixo: {calculation.flooredBeforeResistance}</span>
-                )}
-                {calculation.flooredBeforeResistance <= 0 && (
-                  <span style={{ color: '#fca5a5' }}>
-                    → Valor ≤ 0 não causa dano
-                  </span>
-                )}
-                {calculation.triggeredResistance && (
-                  <span
-                    style={{
-                      color: '#fca5a5',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.25rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    <ShieldAlert size={14} />
-                    Resistência [{OPERATOR_DISPLAY[calculation.triggeredResistance]}] ativa (-50%, uso único)
-                  </span>
-                )}
-              </div>
-            </>
-          ) : null}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          {calculation?.valid && (
-            <div className="damage-preview__final">
-              <span style={{ fontSize: '0.68rem', textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.07em' }}>
-                Dano Final
-              </span>
-              <span className="damage-preview__number">{calculation.finalDamage}</span>
-            </div>
-          )}
-
-          <button
-            type="button"
-            className="btn btn-primary btn-lg"
-            disabled={!calculation?.valid}
-            onClick={handleSubmitAttack}
-          >
-            <Swords size={18} />
-            Confirmar e Atacar!
-          </button>
-        </div>
-      </div>
     </section>
   );
 };
