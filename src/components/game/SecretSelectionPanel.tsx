@@ -23,61 +23,26 @@ export const SecretSelectionPanel: React.FC<SecretSelectionPanelProps> = ({
       ? state.players[state.currentSelectingPlayerIndex]
       : null;
 
-  // Sempre voltar ao estado oculto quando muda o jogador ativo no modo privacidade
   useEffect(() => {
     setHandRevealedForPlayerId(null);
   }, [activePlayer?.id, state.round, state.privacyMode]);
 
   return (
-    <section className="panel">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.75rem',
-          flexWrap: 'wrap',
-          marginBottom: '0.85rem',
-        }}
-      >
-        <h2 className="panel-title" style={{ margin: 0 }}>
-          <Lock size={16} />
-          Fase 1 — Escolha Secreta (Em Silêncio!)
+    <section className="felt-zone felt-zone--altar">
+      <div className="felt-zone__header">
+        <h2 className="felt-zone__title">
+          <Lock size={15} />
+          Escolha Secreta — Em Silêncio
         </h2>
         <span className="stat-pill">
-          Cartas fechadas na mesa: {state.playedNumbers.length} / {state.playerCount}
+          {state.playedNumbers.length} / {state.playerCount} na mesa
         </span>
       </div>
 
-      <p style={{ margin: '0 0 1rem 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-        Observe a resistência do inimigo e os operadores sorteados acima. Cada jogador escolhe{' '}
-        <strong>1 carta de número</strong> em silêncio e a joga fechada. Ninguém pode revelar ou
-        combinar os números antes da revelação simultânea.
-      </p>
-
-      {/* Cartas já jogadas fechadas na mesa */}
-      <div
-        style={{
-          marginBottom: '1.1rem',
-          padding: '0.85rem',
-          borderRadius: '12px',
-          background: 'rgba(9,13,22,0.55)',
-          border: '1px solid rgba(226,182,89,0.22)',
-        }}
-      >
-        <div
-          style={{
-            fontSize: '0.72rem',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.07em',
-            color: 'var(--gold)',
-            marginBottom: '0.65rem',
-          }}
-        >
-          Mesa de Cartas Fechadas
-        </div>
-        <div className="cards-row">
+      {/* Cartas jogadas fechadas sobre o feltro */}
+      <div className="table-facedown-mat">
+        <span className="table-facedown-mat__label">Cartas Fechadas na Mesa</span>
+        <div className="cards-row" style={{ justifyContent: 'center' }}>
           {state.players.map((player) => {
             const hasPlayed = state.playedNumbers.some((p) => p.playerId === player.id);
             return (
@@ -87,17 +52,14 @@ export const SecretSelectionPanel: React.FC<SecretSelectionPanelProps> = ({
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '0.35rem',
+                  gap: '0.4rem',
                 }}
               >
                 {hasPlayed ? (
                   <CardBack size="sm" />
                 ) : (
                   <div className="empty-slot empty-slot--num">
-                    <span>Aguardando</span>
-                    <span style={{ fontSize: '0.68rem', opacity: 0.75, marginTop: 4 }}>
-                      carta fechada
-                    </span>
+                    <span>Fechada</span>
                   </div>
                 )}
                 <span className="card-player-caption" title={player.name}>
@@ -109,89 +71,69 @@ export const SecretSelectionPanel: React.FC<SecretSelectionPanelProps> = ({
         </div>
       </div>
 
-      {/* Todos já escolheram -> Revelar simultaneamente */}
+      {/* Todos jogaram -> Revelação simultânea */}
       {allSelected ? (
-        <div className="privacy-gate">
-          <CheckCircle2 size={32} color="#22c55e" />
+        <div className="hand-stage hand-stage--reveal">
+          <CheckCircle2 size={36} color="#4ade80" />
           <div>
-            <h3 style={{ margin: '0 0 0.3rem 0', fontFamily: 'var(--font-display)', color: 'var(--gold-bright)' }}>
-              Todos os {state.playerCount} guerreiros jogaram suas cartas!
-            </h3>
-            <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
-              Prontos para virar todas as cartas ao mesmo tempo e montar a expressão matemática?
+            <h3 className="hand-stage__title">Todas as Cartas na Mesa!</h3>
+            <p className="hand-stage__sub">
+              Virem todas ao mesmo tempo para liberar a conversa e montar a expressão.
             </p>
           </div>
-          <button type="button" className="btn btn-primary btn-lg" onClick={onRevealAll}>
-            <Sparkles size={18} />
-            Revelar Cartas Simultaneamente
+          <button type="button" className="btn btn-primary btn-xl" onClick={onRevealAll}>
+            <Sparkles size={20} />
+            Revelar Cartas!
           </button>
         </div>
       ) : state.privacyMode && activePlayer ? (
-        /* Modo Passa-e-Joga com privacidade */
         handRevealedForPlayerId !== activePlayer.id ? (
-          <div className="privacy-gate">
-            <EyeOff size={30} color="#e2b659" />
+          <div className="hand-stage">
+            <EyeOff size={32} color="#f3ce74" />
             <div>
-              <h3 style={{ margin: '0 0 0.3rem 0', fontFamily: 'var(--font-display)', color: 'var(--gold-bright)' }}>
-                Vez de {activePlayer.name}
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Certifique-se de que os outros jogadores não estão olhando a tela.
+              <h3 className="hand-stage__title">Vez de {activePlayer.name}</h3>
+              <p className="hand-stage__sub">
+                Garanta que os outros jogadores não estão olhando a tela.
               </p>
             </div>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary btn-lg"
               onClick={() => setHandRevealedForPlayerId(activePlayer.id)}
             >
-              <Eye size={16} />
-              Mostrar Mão de {activePlayer.name}
+              <Eye size={18} />
+              Ver Minha Mão
             </button>
           </div>
         ) : (
-          <div className="privacy-gate" style={{ borderColor: 'rgba(56,189,248,0.55)' }}>
+          <div className="hand-stage" style={{ borderColor: 'rgba(125, 211, 252, 0.65)' }}>
             <div>
-              <h3 style={{ margin: '0 0 0.25rem 0', fontFamily: 'var(--font-display)', color: '#7dd3fc' }}>
+              <h3 className="hand-stage__title" style={{ color: '#bae6fd' }}>
                 Mão de {activePlayer.name}
               </h3>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Clique em uma carta de número para jogá-la virada para baixo na mesa:
-              </p>
+              <p className="hand-stage__sub">Clique em 1 carta para baixá-la fechada na mesa.</p>
             </div>
 
-            <div className="cards-row" style={{ justifyContent: 'center' }}>
+            <div className="hand-fan">
               {activePlayer.hand.map((card) => (
-                <NumberCard
-                  key={card.id}
-                  value={card.value}
-                  onClick={() => onSelectCard(activePlayer.id, card.id)}
-                />
+                <div key={card.id} className="hand-fan__item">
+                  <NumberCard
+                    value={card.value}
+                    onClick={() => onSelectCard(activePlayer.id, card.id)}
+                  />
+                </div>
               ))}
             </div>
           </div>
         )
       ) : (
-        /* Modo Teste Rápido (todas as mãos visíveis) */
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '0.75rem',
-          }}
-        >
+        <div className="quick-hands-grid">
           {state.players.map((player) => {
             const alreadyPlayed = state.playedNumbers.some((p) => p.playerId === player.id);
             return (
               <div
                 key={player.id}
-                style={{
-                  padding: '0.75rem',
-                  borderRadius: '12px',
-                  background: 'rgba(9,13,22,0.65)',
-                  border: alreadyPlayed
-                    ? '1px solid rgba(34,197,94,0.45)'
-                    : '1px solid rgba(226,182,89,0.35)',
-                }}
+                className={`quick-hand-seat ${alreadyPlayed ? 'quick-hand-seat--done' : ''}`}
               >
                 <div
                   style={{
@@ -199,14 +141,16 @@ export const SecretSelectionPanel: React.FC<SecretSelectionPanelProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: '0.5rem',
-                    marginBottom: '0.55rem',
-                    fontSize: '0.82rem',
+                    marginBottom: '0.6rem',
+                    fontSize: '0.8rem',
                     fontWeight: 700,
                   }}
                 >
                   <span
                     title={player.name}
                     style={{
+                      fontFamily: 'var(--font-display)',
+                      color: '#f5df9e',
                       minWidth: 0,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -217,23 +161,24 @@ export const SecretSelectionPanel: React.FC<SecretSelectionPanelProps> = ({
                   </span>
                   <span
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.7rem',
                       flexShrink: 0,
                       color: alreadyPlayed ? '#4ade80' : '#fbbf24',
                     }}
                   >
-                    {alreadyPlayed ? 'Carta escolhida ✓' : 'Escolha 1'}
+                    {alreadyPlayed ? 'Pronto ✓' : 'Escolha 1'}
                   </span>
                 </div>
-                <div className="cards-row" style={{ justifyContent: 'center' }}>
+                <div className="hand-fan" style={{ padding: '0.25rem 0', gap: '0.75rem' }}>
                   {player.hand.map((card) => (
-                    <NumberCard
-                      key={card.id}
-                      size="sm"
-                      value={card.value}
-                      disabled={alreadyPlayed}
-                      onClick={() => onSelectCard(player.id, card.id)}
-                    />
+                    <div key={card.id} className={alreadyPlayed ? '' : 'hand-fan__item'}>
+                      <NumberCard
+                        size="sm"
+                        value={card.value}
+                        disabled={alreadyPlayed}
+                        onClick={() => onSelectCard(player.id, card.id)}
+                      />
+                    </div>
                   ))}
                 </div>
               </div>

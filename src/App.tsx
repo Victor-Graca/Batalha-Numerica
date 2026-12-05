@@ -1,9 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import {
   BookOpen,
+  Check,
   Eye,
   EyeOff,
   History,
+  Home,
   Layers,
   LayoutGrid,
   RotateCcw,
@@ -11,6 +13,7 @@ import {
   Sparkles,
   Swords,
   Trophy,
+  X,
 } from 'lucide-react';
 import { CardBack } from './components/cards/CardBack';
 import { MonsterCardFrame } from './components/cards/MonsterCardFrame';
@@ -38,6 +41,7 @@ export const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
   const [liveResistanceTrigger, setLiveResistanceTrigger] = useState<OperatorSymbol | null>(
     null,
   );
@@ -49,6 +53,7 @@ export const App: React.FC = () => {
     privacyMode: boolean;
   }) => {
     setLiveResistanceTrigger(null);
+    setLogOpen(false);
     setGameState(startNewGame(config));
   };
 
@@ -98,6 +103,7 @@ export const App: React.FC = () => {
   const handleQuickRematch = () => {
     if (!gameState) return;
     setLiveResistanceTrigger(null);
+    setLogOpen(false);
     setGameState(
       startNewGame({
         playerCount: gameState.playerCount,
@@ -125,106 +131,158 @@ export const App: React.FC = () => {
     ? gameState.combatLog.reduce((acc, entry) => acc + entry.finalDamage, 0)
     : 0;
 
+  // Tela Inicial em tela cheia (sem barra de website)
+  if (!gameState) {
+    return (
+      <div className="app-shell">
+        <SetupScreen
+          onStartGame={handleStartGame}
+          onOpenRules={() => setRulesOpen(true)}
+          onOpenGallery={() => setGalleryOpen(true)}
+        />
+        <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
+        <CardGalleryModal open={galleryOpen} onClose={() => setGalleryOpen(false)} />
+      </div>
+    );
+  }
+
+  const isEndgame = gameState.phase === 'victory' || gameState.phase === 'defeat';
+
   return (
-    <div className="app-shell">
-      {/* Barra Superior */}
-      <header className="topbar">
-        <div className="topbar__brand">
-          <Swords size={20} color="#e2b659" />
-          <h1 className="topbar__title">Batalha Numérica</h1>
+    <div className="app-shell app-shell--match">
+      {/* HUD de Mesa (Madeira & Latão) */}
+      <header className="hud-bar">
+        <div className="hud-bar__left">
+          <span className="hud-medallion">
+            <Swords size={14} />
+            Rodada {gameState.round}
+          </span>
+
+          <span
+            className={`hud-medallion ${
+              remainingAttacks <= 2
+                ? 'hud-medallion--danger'
+                : remainingAttacks <= 5
+                  ? 'hud-medallion--warn'
+                  : ''
+            }`}
+            title="Deck de números não reembaralha. Cada ataque consome 1 carta por jogador."
+          >
+            <Layers size={14} />
+            Deck {gameState.numberDeck.length} • {remainingAttacks} ata.
+          </span>
         </div>
 
-        <div className="topbar__actions">
-          {gameState && (
-            <>
-              <span className="stat-pill">Rodada {gameState.round}</span>
-              <span
-                className={`stat-pill ${
-                  remainingAttacks <= 2
-                    ? 'stat-pill--danger'
-                    : remainingAttacks <= 5
-                      ? 'stat-pill--warn'
-                      : ''
-                }`}
-                title="Deck de números não reembaralha. Cada ataque após o qual todos compram consome N cartas."
-              >
-                <Layers size={14} />
-                Deck: {gameState.numberDeck.length} ({remainingAttacks} ata. máx.)
-              </span>
+        {/* Trilha central de chefes */}
+        <div className="hud-bar__center">
+          <div className="encounter-track">
+            {gameState.monstersQueue.map((monster, idx) => {
+              const isDone =
+                monster.currentHp === 0 &&
+                (idx < gameState.currentMonsterIndex || gameState.phase === 'victory');
+              const isCurrent = idx === gameState.currentMonsterIndex && !isDone;
+              return (
+                <React.Fragment key={monster.definition.id}>
+                  <span
+                    className={[
+                      'encounter-node',
+                      isDone ? 'encounter-node--done' : '',
+                      isCurrent ? 'encounter-node--active' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {isDone && <Check size={12} />}
+                    {TIER_LABELS[monster.definition.tier]}
+                  </span>
+                  {idx < gameState.monstersQueue.length - 1 && (
+                    <span className="encounter-arrow" aria-hidden="true">
+                      ›
+                    </span>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </div>
 
-              {(gameState.phase === 'secret_selection' ||
-                gameState.phase === 'build_expression') && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={handleTogglePrivacy}
-                  title="Alternar entre tela de privacidade passa-e-joga e mãos visíveis para teste rápido"
-                >
-                  {gameState.privacyMode ? <EyeOff size={14} /> : <Eye size={14} />}
-                  {gameState.privacyMode ? 'Privacidade ON' : 'Mãos Visíveis'}
-                </button>
-              )}
-            </>
-          )}
-
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setGalleryOpen(true)}
-          >
-            <LayoutGrid size={14} />
-            Galeria / Frame
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setRulesOpen(true)}
-          >
-            <BookOpen size={14} />
-            Regras
-          </button>
-
-          {gameState && (
+        {/* Botões compactos de mesa */}
+        <div className="hud-bar__right">
+          {!isEndgame && (
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setGameState(null)}
+              className={`hud-icon-btn ${gameState.privacyMode ? 'hud-icon-btn--active' : ''}`}
+              onClick={handleTogglePrivacy}
+              title="Alternar entre Passa-e-Joga oculto e Mãos Visíveis"
             >
-              <RotateCcw size={14} />
-              Menu Inicial
+              {gameState.privacyMode ? <EyeOff size={15} /> : <Eye size={15} />}
+              <span>{gameState.privacyMode ? 'Oculto' : 'Visível'}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={() => setLogOpen(true)}
+            title="Abrir Registro de Batalha"
+          >
+            <History size={15} />
+            <span>Log</span>
+            {gameState.combatLog.length > 0 && (
+              <span className="hud-icon-btn__badge">{gameState.combatLog.length}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={() => setGalleryOpen(true)}
+            title="Galeria de Cartas"
+          >
+            <LayoutGrid size={15} />
+            <span>Cartas</span>
+          </button>
+
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={() => setRulesOpen(true)}
+            title="Regras Oficiais"
+          >
+            <BookOpen size={15} />
+            <span>Regras</span>
+          </button>
+
+          <button
+            type="button"
+            className="hud-icon-btn"
+            onClick={() => setGameState(null)}
+            title="Voltar ao Menu Principal"
+          >
+            <Home size={15} />
+            <span>Menu</span>
+          </button>
         </div>
       </header>
 
-      {/* Conteúdo Principal */}
-      <main className="main-content">
-        {!gameState ? (
-          <SetupScreen
-            onStartGame={handleStartGame}
-            onOpenRules={() => setRulesOpen(true)}
-            onOpenGallery={() => setGalleryOpen(true)}
-          />
-        ) : gameState.phase === 'victory' || gameState.phase === 'defeat' ? (
-          /* Tela de Vitória ou Derrota */
-          <div className="setup-container">
+      {/* Mesa Principal */}
+      <main className="tabletop-main">
+        {isEndgame ? (
+          <div className="endgame-stage">
             <section
-              className="panel"
+              className="endgame-banner"
               style={{
-                textAlign: 'center',
-                padding: '2.2rem 1.5rem',
                 borderColor:
                   gameState.phase === 'victory'
-                    ? 'rgba(34, 197, 94, 0.7)'
-                    : 'rgba(239, 68, 68, 0.7)',
+                    ? 'rgba(74, 222, 128, 0.78)'
+                    : 'rgba(248, 113, 113, 0.78)',
               }}
             >
               <div style={{ marginBottom: '0.75rem' }}>
                 {gameState.phase === 'victory' ? (
-                  <Trophy size={54} color="#fbbf24" />
+                  <Trophy size={60} color="#fbbf24" />
                 ) : (
-                  <Skull size={54} color="#f87171" />
+                  <Skull size={60} color="#f87171" />
                 )}
               </div>
 
@@ -232,16 +290,18 @@ export const App: React.FC = () => {
                 style={{
                   margin: '0 0 0.5rem 0',
                   fontFamily: 'var(--font-display)',
-                  fontSize: '2rem',
+                  fontSize: '2.2rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
                   color: gameState.phase === 'victory' ? '#fde047' : '#fca5a5',
                 }}
               >
                 {gameState.phase === 'victory'
                   ? 'Vitória dos Guerreiros!'
-                  : 'Derrota — O Deck de Números Acabou'}
+                  : 'Derrota — O Baralho Acabou'}
               </h2>
 
-              <p style={{ margin: '0 auto 1.4rem auto', maxWidth: '58ch', color: '#cbd5e1', lineHeight: 1.55 }}>
+              <p style={{ margin: '0 auto 1.4rem auto', maxWidth: '54ch', color: '#d6e4dd', lineHeight: 1.55 }}>
                 {gameState.phase === 'victory'
                   ? 'O grupo derrotou o Arauto, o Guardião e o Lendário antes que o deck de números terminasse!'
                   : gameState.defeatReason}
@@ -252,38 +312,36 @@ export const App: React.FC = () => {
                   display: 'flex',
                   justifyContent: 'center',
                   flexWrap: 'wrap',
-                  gap: '0.7rem',
-                  marginBottom: '1.6rem',
+                  gap: '0.65rem',
+                  marginBottom: '1.75rem',
                 }}
               >
-                <span className="stat-pill">Rodadas jogadas: {gameState.round}</span>
-                <span className="stat-pill">Dano total: {totalDamageDealt}</span>
-                <span className="stat-pill">
-                  Cartas restantes no deck: {gameState.numberDeck.length}
-                </span>
-                <span className="stat-pill">
-                  Tesouros usados: {gameState.usedTreasures.length}
-                </span>
+                <span className="hud-medallion">Rodadas: {gameState.round}</span>
+                <span className="hud-medallion">Dano Total: {totalDamageDealt}</span>
+                <span className="hud-medallion">Restaram {gameState.numberDeck.length} cartas</span>
+                <span className="hud-medallion">Tesouros: {gameState.usedTreasures.length}</span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary btn-lg" onClick={handleQuickRematch}>
                   <RotateCcw size={18} />
-                  Jogar Novamente (Mesmo Grupo)
+                  Jogar Novamente
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-lg"
                   onClick={() => setGameState(null)}
                 >
-                  Voltar à Configuração
+                  <Home size={18} />
+                  Menu Principal
                 </button>
               </div>
             </section>
 
-            {/* Seres enfrentados */}
-            <section className="panel">
-              <h3 className="panel-title">Seres Mitológicos da Partida</h3>
+            <section className="felt-zone">
+              <div className="felt-zone__header">
+                <h3 className="felt-zone__title">Inimigos da Partida</h3>
+              </div>
               <div className="gallery-grid">
                 {gameState.monstersQueue.map((m) => (
                   <MonsterCardFrame
@@ -305,89 +363,68 @@ export const App: React.FC = () => {
             </section>
           </div>
         ) : (
-          /* Mesa Principal do Jogo */
-          <div className="board-grid">
-            {/* Coluna Esquerda: Progressão + Carta do Monstro + Decks */}
-            <aside className="boss-column">
-              <div className="boss-stepper">
-                {gameState.monstersQueue.map((monster, idx) => {
-                  const isDone = monster.currentHp === 0 && idx < gameState.currentMonsterIndex;
-                  const isCurrent = idx === gameState.currentMonsterIndex;
-                  return (
-                    <div
-                      key={monster.definition.id}
-                      className={[
-                        'boss-step',
-                        isDone ? 'boss-step--done' : '',
-                        isCurrent ? 'boss-step--active' : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    >
-                      {idx + 1}. {TIER_LABELS[monster.definition.tier]}
-                    </div>
-                  );
-                })}
-              </div>
-
+          <div className="tabletop-arena">
+            {/* Coluna Esquerda: Carta do Inimigo + Baralhos Empilhados 3D */}
+            <aside className="enemy-stage">
               {currentMonster && (
-                <MonsterCardFrame
-                  name={currentMonster.definition.name}
-                  tier={currentMonster.definition.tier}
-                  mythology={currentMonster.definition.mythologyName}
-                  imageSrc={currentMonster.definition.imageSrc}
-                  placeholderEmblem={currentMonster.definition.placeholderEmblem}
-                  mythologyAccent={currentMonster.definition.mythologyAccent}
-                  hp={currentMonster.currentHp}
-                  maxHp={currentMonster.maxHp}
-                  resistances={currentMonster.resistances}
-                  lore={currentMonster.definition.lore}
-                  willTriggerResistance={
-                    gameState.phase === 'build_expression' ? liveResistanceTrigger : null
-                  }
-                  isTakingDamage={monsterHitAnim}
-                />
+                <div className="enemy-card-spotlight">
+                  <MonsterCardFrame
+                    name={currentMonster.definition.name}
+                    tier={currentMonster.definition.tier}
+                    mythology={currentMonster.definition.mythologyName}
+                    imageSrc={currentMonster.definition.imageSrc}
+                    placeholderEmblem={currentMonster.definition.placeholderEmblem}
+                    mythologyAccent={currentMonster.definition.mythologyAccent}
+                    hp={currentMonster.currentHp}
+                    maxHp={currentMonster.maxHp}
+                    resistances={currentMonster.resistances}
+                    lore={currentMonster.definition.lore}
+                    willTriggerResistance={
+                      gameState.phase === 'build_expression' ? liveResistanceTrigger : null
+                    }
+                    isTakingDamage={monsterHitAnim}
+                  />
+                </div>
               )}
 
-              {/* Decks na mesa com o verso oficial de Batalha Numérica */}
-              <div className="panel" style={{ width: '100%' }}>
-                <h2 className="panel-title">
-                  <Layers size={15} />
-                  Baralhos da Mesa
-                </h2>
-                <div style={{ display: 'flex', justifyContent: 'space-around', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <div style={{ textAlign: 'center' }}>
+              <div className="decks-tray">
+                <div className="deck-pile">
+                  <div className="deck-stack">
                     <CardBack
                       size="sm"
                       subtitle="Números"
                       countBadge={gameState.numberDeck.length}
                     />
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-                      Descarte: {gameState.numberDiscard.length} (fixo)
-                    </div>
                   </div>
-                  <div style={{ textAlign: 'center' }}>
+                  <div className="deck-pile__meta">
+                    Descarte: {gameState.numberDiscard.length}
+                  </div>
+                </div>
+
+                <div className="deck-pile">
+                  <div className="deck-stack">
                     <CardBack
                       size="sm"
                       subtitle="Operadores"
                       countBadge={gameState.operatorDeck.length}
                     />
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
-                      Descarte: {gameState.operatorDiscard.length} (gira)
-                    </div>
+                  </div>
+                  <div className="deck-pile__meta">
+                    Descarte: {gameState.operatorDiscard.length} ↻
                   </div>
                 </div>
               </div>
             </aside>
 
-            {/* Coluna Direita: Operadores + Tesouros + Área de Ação + Histórico */}
-            <div className="play-column">
-              <div className="table-strip">
-                {/* Operadores sorteados da rodada (visíveis para todos desde o início) */}
-                <section className="panel">
-                  <h2 className="panel-title">
-                    Operadores da Rodada ({gameState.currentOperators.length} obrigatórios)
-                  </h2>
+            {/* Coluna Direita: Zonas Gravadas do Playmat */}
+            <div className="playmat-stage">
+              <div className="shared-tray">
+                <section className="felt-zone">
+                  <div className="felt-zone__header">
+                    <h2 className="felt-zone__title">
+                      Operadores Obrigatórios ({gameState.currentOperators.length})
+                    </h2>
+                  </div>
                   <div className="cards-row">
                     {gameState.currentOperators.map((op) => (
                       <OperatorCard
@@ -400,17 +437,23 @@ export const App: React.FC = () => {
                   </div>
                 </section>
 
-                {/* Tesouros no centro da mesa */}
-                <section className="panel">
-                  <h2 className="panel-title">
-                    <Sparkles size={15} />
-                    Tesouros no Centro da Mesa ({gameState.tableTreasures.length})
-                  </h2>
+                <section className="felt-zone">
+                  <div className="felt-zone__header">
+                    <h2 className="felt-zone__title">
+                      <Sparkles size={15} />
+                      Tesouros na Mesa ({gameState.tableTreasures.length})
+                    </h2>
+                  </div>
                   {gameState.tableTreasures.length === 0 ? (
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                      Nenhum tesouro na mesa ainda. Ao derrotar o <strong>Arauto</strong> ou o{' '}
-                      <strong>Guardião</strong>, o grupo recebe uma carta de Tesouro compartilhada.
-                    </p>
+                    <div className="empty-treasure-mat">
+                      <div className="empty-treasure-mat__ghost">
+                        <Sparkles size={20} />
+                      </div>
+                      <span>
+                        Derrote o <strong>Arauto</strong> ou o <strong>Guardião</strong> para
+                        conquistar um tesouro compartilhado.
+                      </span>
+                    </div>
                   ) : (
                     <div className="cards-row">
                       {gameState.tableTreasures.map((treasure) => (
@@ -421,7 +464,6 @@ export const App: React.FC = () => {
                 </section>
               </div>
 
-              {/* Painel da Fase Atual */}
               {gameState.phase === 'secret_selection' && (
                 <SecretSelectionPanel
                   state={gameState}
@@ -444,72 +486,94 @@ export const App: React.FC = () => {
                   onContinue={handleAdvanceRound}
                 />
               )}
-
-              {/* Histórico de Combate */}
-              <section className="panel">
-                <h2 className="panel-title">
-                  <History size={15} />
-                  Registro de Batalha ({gameState.combatLog.length})
-                </h2>
-                {gameState.combatLog.length === 0 ? (
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Nenhum ataque realizado ainda.
-                  </p>
-                ) : (
-                  <div className="log-list">
-                    {gameState.combatLog.map((entry) => (
-                      <div key={`${entry.round}-${entry.monsterName}`} className="log-item">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
-                          <span>
-                            <strong style={{ color: 'var(--gold-bright)' }}>
-                              Rodada {entry.round}
-                            </strong>{' '}
-                            vs {entry.monsterName} —{' '}
-                            <code style={{ fontFamily: 'var(--font-mono)', color: '#fff' }}>
-                              {entry.expressionString}
-                            </code>
-                          </span>
-                          <strong style={{ color: entry.finalDamage > 0 ? '#4ade80' : '#94a3b8' }}>
-                            −{entry.finalDamage} HP (restou {entry.monsterHpAfter})
-                          </strong>
-                        </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                          {entry.triggeredResistance && (
-                            <span style={{ color: '#fca5a5', marginRight: '0.5rem' }}>
-                              Resistência [{OPERATOR_DISPLAY[entry.triggeredResistance]}] ativada (-50%)
-                            </span>
-                          )}
-                          {entry.usedBigNumberTreasureValue && (
-                            <span style={{ color: '#fde047', marginRight: '0.5rem' }}>
-                              Tesouro #{entry.usedBigNumberTreasureValue}
-                            </span>
-                          )}
-                          {entry.usedPowerTreasure && (
-                            <span style={{ color: '#fde047', marginRight: '0.5rem' }}>
-                              Tesouro x²
-                            </span>
-                          )}
-                          {entry.usedDoubleTreasure && (
-                            <span style={{ color: '#fda4af', marginRight: '0.5rem' }}>
-                              Tesouro ×2
-                            </span>
-                          )}
-                          {entry.monsterDefeated && (
-                            <span style={{ color: '#4ade80', fontWeight: 700 }}>
-                              Inimigo derrotado!
-                              {entry.rewardTreasure ? ` (+ ${entry.rewardTreasure.name})` : ''}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
             </div>
           </div>
         )}
       </main>
+
+      {/* Modal do Registro de Batalha (acessível pelo HUD sem poluir a mesa) */}
+      {logOpen && (
+        <div className="modal-backdrop" onClick={() => setLogOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="panel-title" style={{ margin: 0 }}>
+                <History size={18} />
+                Registro de Batalha ({gameState.combatLog.length})
+              </h2>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setLogOpen(false)}
+              >
+                <X size={15} />
+                Fechar
+              </button>
+            </div>
+
+            {gameState.combatLog.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                Nenhum ataque realizado nesta partida ainda.
+              </p>
+            ) : (
+              <div className="log-list">
+                {gameState.combatLog.map((entry) => (
+                  <div key={`${entry.round}-${entry.monsterName}`} className="log-item">
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <span>
+                        <strong style={{ color: 'var(--gold-bright)' }}>
+                          Rodada {entry.round}
+                        </strong>{' '}
+                        vs {entry.monsterName} —{' '}
+                        <code style={{ fontFamily: 'var(--font-mono)', color: '#fff' }}>
+                          {entry.expressionString}
+                        </code>
+                      </span>
+                      <strong style={{ color: entry.finalDamage > 0 ? '#4ade80' : '#94a3b8' }}>
+                        −{entry.finalDamage} HP (restou {entry.monsterHpAfter})
+                      </strong>
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                      {entry.triggeredResistance && (
+                        <span style={{ color: '#fca5a5', marginRight: '0.5rem' }}>
+                          Resistência [{OPERATOR_DISPLAY[entry.triggeredResistance]}] (-50%)
+                        </span>
+                      )}
+                      {entry.usedBigNumberTreasureValue && (
+                        <span style={{ color: '#fde047', marginRight: '0.5rem' }}>
+                          Tesouro #{entry.usedBigNumberTreasureValue}
+                        </span>
+                      )}
+                      {entry.usedPowerTreasure && (
+                        <span style={{ color: '#fde047', marginRight: '0.5rem' }}>
+                          Tesouro x²
+                        </span>
+                      )}
+                      {entry.usedDoubleTreasure && (
+                        <span style={{ color: '#fda4af', marginRight: '0.5rem' }}>
+                          Tesouro ×2
+                        </span>
+                      )}
+                      {entry.monsterDefeated && (
+                        <span style={{ color: '#4ade80', fontWeight: 700 }}>
+                          Derrotado!
+                          {entry.rewardTreasure ? ` (+ ${entry.rewardTreasure.name})` : ''}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
       <CardGalleryModal open={galleryOpen} onClose={() => setGalleryOpen(false)} />
